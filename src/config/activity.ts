@@ -28,6 +28,7 @@ export function describeActivity(
   actor: string | null,
   target: string | null
 ) {
-  const describe: Describe | undefined = activity[action as ActivityAction]
-  return describe?.(actor ?? "A deleted user", target) ?? action
+  // The database may hold events from a version that had more of them.
+  const events: Partial<Record<string, Describe>> = activity
+  return events[action]?.(actor ?? "A deleted user", target) ?? action
 }

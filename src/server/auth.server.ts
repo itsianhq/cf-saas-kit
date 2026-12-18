@@ -1,6 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter"
 import { stripe } from "@better-auth/stripe"
-import { betterAuth } from "better-auth"
+import { betterAuth } from "better-auth/minimal"
 import { admin, organization } from "better-auth/plugins"
 import { tanstackStartCookies } from "better-auth/tanstack-start"
 import Stripe from "stripe"

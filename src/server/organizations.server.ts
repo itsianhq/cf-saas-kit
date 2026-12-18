@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, ne } from "drizzle-orm"
+import { and, asc, eq, inArray, ne } from "drizzle-orm"
 import { APIError } from "better-auth/api"
 import type { Db } from "@/db/client"
 import { member, organization, subscription, user } from "@/db/schema"
@@ -120,22 +120,12 @@ export async function releaseOrganizations(db: Db, userId: string) {
 
   const toDelete: string[] = []
   for (const org of owned) {
-    const [others] = await db
-      .select({ total: count() })
-      .from(member)
-      .where(and(eq(member.organizationId, org.id), ne(member.userId, userId)))
-    const [otherOwners] = await db
-      .select({ total: count() })
-      .from(member)
-      .where(
-        and(
-          eq(member.organizationId, org.id),
-          ne(member.userId, userId),
-          eq(member.role, "owner")
-        )
-      )
-    if (otherOwners.total > 0) continue
-    if (others.total > 0) {
+    const others = and(
+      eq(member.organizationId, org.id),
+      ne(member.userId, userId)
+    )
+    if (await db.$count(member, and(others, eq(member.role, "owner")))) continue
+    if (await db.$count(member, others)) {
       throw new APIError("BAD_REQUEST", {
         message: `"${org.name}" still has other members. Make one of them an owner, or remove them first.`,
       })

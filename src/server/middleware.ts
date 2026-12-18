@@ -45,6 +45,7 @@ export const organizationMiddleware = createMiddleware({ type: "function" })
     const active =
       organizations.find((org) => org.id === session.activeOrganizationId) ??
       organizations[0]
+    if (!active) throw new Error("User has no team")
     return next({ context: { organizations, organization: active } })
   })
 

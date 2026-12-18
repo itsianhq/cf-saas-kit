@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { and, count, desc, eq, gt, gte } from "drizzle-orm"
+import { and, desc, eq, gt, gte } from "drizzle-orm"
 import { activityLog, invitation, member, user } from "@/db/schema"
 import { getPlan } from "@/config/plans"
 import { getEnv } from "@/env.server"
@@ -47,15 +47,9 @@ export const getAppContext = createServerFn()
 export const getOverview = createServerFn()
   .middleware([organizationMiddleware])
   .handler(async ({ context: { db, organization } }) => {
-    const [[members], [invitations], recent] = await Promise.all([
-      db
-        .select({ total: count() })
-        .from(member)
-        .where(eq(member.organizationId, organization.id)),
-      db
-        .select({ total: count() })
-        .from(invitation)
-        .where(pendingInvitations(organization.id)),
+    const [memberCount, invitationCount, recent] = await Promise.all([
+      db.$count(member, eq(member.organizationId, organization.id)),
+      db.$count(invitation, pendingInvitations(organization.id)),
       db
         .select(activityColumns)
         .from(activityLog)
@@ -64,11 +58,7 @@ export const getOverview = createServerFn()
         .orderBy(desc(activityLog.createdAt))
         .limit(5),
     ])
-    return {
-      memberCount: members.total,
-      invitationCount: invitations.total,
-      recent,
-    }
+    return { memberCount, invitationCount, recent }
   })
 
 export const getTeam = createServerFn()
