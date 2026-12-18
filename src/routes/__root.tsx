@@ -24,7 +24,10 @@ export const Route = createRootRoute({
       { title: site.name },
       { name: "description", content: site.description },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+    ],
   }),
   shellComponent: RootDocument,
   component: Outlet,

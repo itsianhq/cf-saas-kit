@@ -60,7 +60,7 @@ function render({ heading, body, action }: Email) {
       <h1 style="font-size:20px;font-weight:600">${escapeHtml(heading)}</h1>
       <p style="font-size:14px;line-height:1.6">${escapeHtml(body)}</p>
       <p style="margin:24px 0">
-        <a href="${escapeHtml(action.url)}" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#171717;color:#fafafa;font-size:14px;text-decoration:none">${escapeHtml(action.label)}</a>
+        <a href="${escapeHtml(action.url)}" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#f6821f;color:#1c1008;font-size:14px;text-decoration:none">${escapeHtml(action.label)}</a>
       </p>
     </div>
   </body>
