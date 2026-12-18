@@ -16,6 +16,15 @@ export default [
     },
   },
   {
-    ignores: ["eslint.config.js", ".prettierrc"],
+    ignores: [
+      "eslint.config.js",
+      ".prettierrc",
+      "dist",
+      ".wrangler",
+      "worker-configuration.d.ts",
+      "src/routeTree.gen.ts",
+      // Copied in by the shadcn CLI, which overwrites local edits.
+      "src/components/ui",
+    ],
   },
 ]
