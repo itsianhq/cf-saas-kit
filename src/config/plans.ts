@@ -21,17 +21,19 @@ export type Plan = {
   features: string[]
 }
 
+export const freePlan: Plan = {
+  id: "free",
+  name: "Free",
+  description: "For trying things out.",
+  price: { monthly: 0, yearly: 0 },
+  lookupKeys: null,
+  trialDays: 0,
+  limits: { members: 2, activityDays: 7 },
+  features: ["2 team members", "7-day activity history", "Community support"],
+}
+
 export const plans: Plan[] = [
-  {
-    id: "free",
-    name: "Free",
-    description: "For trying things out.",
-    price: { monthly: 0, yearly: 0 },
-    lookupKeys: null,
-    trialDays: 0,
-    limits: { members: 2, activityDays: 7 },
-    features: ["2 team members", "7-day activity history", "Community support"],
-  },
+  freePlan,
   {
     id: "pro",
     name: "Pro",
@@ -53,8 +55,6 @@ export const plans: Plan[] = [
     features: ["100 team members", "Full activity history", "Priority support"],
   },
 ]
-
-export const freePlan = plans[0]
 
 export function getPlan(id: string | null | undefined): Plan {
   return plans.find((plan) => plan.id === id) ?? freePlan
