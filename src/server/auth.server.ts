@@ -104,6 +104,7 @@ export function createAuth({ db, sendEmail, ...options }: AuthOptions) {
         membershipLimit: async (_user, org) =>
           (await getOrganizationPlan(db, org.id)).limits.members,
         cancelPendingInvitationsOnReInvite: true,
+        invitationExpiresIn: 60 * 60 * 24 * 7,
         sendInvitationEmail: async ({
           id,
           email,
