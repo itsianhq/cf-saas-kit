@@ -1,28 +1,20 @@
 import { createServerFn } from "@tanstack/react-start"
 import { count, desc, eq, gte, ilike, inArray, or } from "drizzle-orm"
-import { z } from "zod"
 import { member, organization, subscription, user } from "@/db/schema"
 import { getPlan } from "@/config/plans"
+import { listSearch } from "@/lib/schemas"
 import { adminMiddleware } from "./middleware"
 
 const PAGE_SIZE = 20
-
-export const listSchema = z.object({
-  q: z.string().trim().max(200).default("").catch(""),
-  page: z.number().int().min(1).default(1).catch(1),
-})
 
 export const getStats = createServerFn()
   .middleware([adminMiddleware])
   .handler(async ({ context: { db } }) => {
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-    const [[users], [newUsers], [teams], subscriptions] = await Promise.all([
-      db.select({ total: count() }).from(user),
-      db
-        .select({ total: count() })
-        .from(user)
-        .where(gte(user.createdAt, weekAgo)),
-      db.select({ total: count() }).from(organization),
+    const [users, newUsers, teams, subscriptions] = await Promise.all([
+      db.$count(user),
+      db.$count(user, gte(user.createdAt, weekAgo)),
+      db.$count(organization),
       db
         .select({
           plan: subscription.plan,
@@ -42,9 +34,9 @@ export const getStats = createServerFn()
         )
       }, 0)
     return {
-      users: users.total,
-      newUsers: newUsers.total,
-      teams: teams.total,
+      users,
+      newUsers,
+      teams,
       subscriptions: subscriptions.length,
       monthlyRevenue,
     }
@@ -52,12 +44,12 @@ export const getStats = createServerFn()
 
 export const listUsers = createServerFn()
   .middleware([adminMiddleware])
-  .validator(listSchema)
+  .validator(listSearch)
   .handler(async ({ context: { db }, data: { q, page } }) => {
     const where = q
       ? or(ilike(user.email, like(q)), ilike(user.name, like(q)))
       : undefined
-    const [rows, [{ total }]] = await Promise.all([
+    const [rows, total] = await Promise.all([
       db
         .select({
           id: user.id,
@@ -73,17 +65,17 @@ export const listUsers = createServerFn()
         .orderBy(desc(user.createdAt), user.id)
         .limit(PAGE_SIZE)
         .offset((page - 1) * PAGE_SIZE),
-      db.select({ total: count() }).from(user).where(where),
+      db.$count(user, where),
     ])
     return { rows, total, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) }
   })
 
 export const listOrganizations = createServerFn()
   .middleware([adminMiddleware])
-  .validator(listSchema)
+  .validator(listSearch)
   .handler(async ({ context: { db }, data: { q, page } }) => {
     const where = q ? ilike(organization.name, like(q)) : undefined
-    const [organizations, [{ total }]] = await Promise.all([
+    const [organizations, total] = await Promise.all([
       db
         .select({
           id: organization.id,
@@ -98,7 +90,7 @@ export const listOrganizations = createServerFn()
         .orderBy(desc(organization.createdAt), organization.id)
         .limit(PAGE_SIZE)
         .offset((page - 1) * PAGE_SIZE),
-      db.select({ total: count() }).from(organization).where(where),
+      db.$count(organization, where),
     ])
     const ids = organizations.map((org) => org.id)
     const subscriptions = ids.length
