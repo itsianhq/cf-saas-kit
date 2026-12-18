@@ -8,7 +8,12 @@ import Stripe from "stripe"
 import { plans } from "../src/config/plans"
 import { site } from "../src/config/site"
 
-config({ path: process.env.ENV_FILE ?? ".dev.vars", quiet: true })
+const envFile = process.env.ENV_FILE
+config({
+  path: envFile ?? ".dev.vars",
+  override: Boolean(envFile),
+  quiet: true,
+})
 
 const key = process.env.STRIPE_SECRET_KEY
 if (!key) {

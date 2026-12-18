@@ -7,7 +7,8 @@ import { eq } from "drizzle-orm"
 import { createDb } from "../src/db/client"
 import { user } from "../src/db/schema"
 
-config({ path: process.env.ENV_FILE ?? ".env", quiet: true })
+const envFile = process.env.ENV_FILE
+config({ path: envFile ?? ".env", override: Boolean(envFile), quiet: true })
 
 const email = process.argv[2]?.toLowerCase()
 if (!email || !process.env.DATABASE_URL) {
