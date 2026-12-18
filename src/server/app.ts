@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { and, desc, eq, gt, gte } from "drizzle-orm"
+import { and, desc, eq, gte } from "drizzle-orm"
 import { activityLog, invitation, member, user } from "@/db/schema"
 import { getPlan } from "@/config/plans"
 import { getEnv } from "@/env.server"
@@ -9,6 +9,7 @@ import { organizationMiddleware } from "./middleware"
 import {
   getActiveSubscription,
   getOrganizationPlan,
+  pendingInvitations,
 } from "./organizations.server"
 import { getServices } from "./services.server"
 
@@ -142,12 +143,4 @@ const activityColumns = {
   target: activityLog.target,
   createdAt: activityLog.createdAt,
   actor: user.name,
-}
-
-function pendingInvitations(organizationId: string) {
-  return and(
-    eq(invitation.organizationId, organizationId),
-    eq(invitation.status, "pending"),
-    gt(invitation.expiresAt, new Date())
-  )
 }

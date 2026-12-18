@@ -1,5 +1,5 @@
 import { useCallback } from "react"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { ListControls } from "@/components/admin/list-controls"
 import type { ListSearch } from "@/components/admin/list-controls"
 import { Page } from "@/components/layout/page"
@@ -18,6 +18,7 @@ import { listOrganizations } from "@/server/admin"
 
 export const Route = createFileRoute("/_app/admin/teams")({
   validateSearch: listSearch,
+  search: { middlewares: [stripSearchParams({ q: "", page: 1 })] },
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => listOrganizations({ data: deps }),
   head: () => ({ meta: [{ title: "Teams" }] }),

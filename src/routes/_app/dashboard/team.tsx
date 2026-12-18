@@ -223,7 +223,6 @@ function InviteForm() {
         email: value.email,
         role: value.role as Role,
         organizationId: app.organization.id,
-        resend: true,
       })
       if (result.error) return setError(errorMessage(result.error))
       toast.success(

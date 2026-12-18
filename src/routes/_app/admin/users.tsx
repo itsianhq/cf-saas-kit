@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react"
-import { createFileRoute, useRouter } from "@tanstack/react-router"
+import {
+  createFileRoute,
+  stripSearchParams,
+  useRouter,
+} from "@tanstack/react-router"
 import { DotsThreeIcon } from "@phosphor-icons/react"
 import { toast } from "sonner"
 import { ListControls } from "@/components/admin/list-controls"
@@ -33,6 +37,7 @@ import { listUsers } from "@/server/admin"
 
 export const Route = createFileRoute("/_app/admin/users")({
   validateSearch: listSearch,
+  search: { middlewares: [stripSearchParams({ q: "", page: 1 })] },
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => listUsers({ data: deps }),
   head: () => ({ meta: [{ title: "Users" }] }),

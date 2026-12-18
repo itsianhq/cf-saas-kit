@@ -10,6 +10,7 @@ import type { Db } from "@/db/client"
 import * as schema from "@/db/schema"
 import { logActivity } from "./activity.server"
 import {
+  assertRoomToInvite,
   ensureOrganization,
   getMembership,
   getOrganizationPlan,
@@ -120,6 +121,8 @@ export function createAuth({ db, sendEmail, ...options }: AuthOptions) {
             },
           }),
         organizationHooks: {
+          beforeCreateInvitation: async ({ invitation }) =>
+            assertRoomToInvite(db, invitation.organizationId, invitation.email),
           afterCreateOrganization: async ({ organization: org, user }) =>
             logActivity(db, {
               organizationId: org.id,

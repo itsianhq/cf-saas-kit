@@ -1,7 +1,13 @@
-import { and, asc, eq, inArray, ne } from "drizzle-orm"
+import { and, asc, eq, gt, inArray, ne } from "drizzle-orm"
 import { APIError } from "better-auth/api"
 import type { Db } from "@/db/client"
-import { member, organization, subscription, user } from "@/db/schema"
+import {
+  invitation,
+  member,
+  organization,
+  subscription,
+  user,
+} from "@/db/schema"
 import { getPlan } from "@/config/plans"
 import { logActivity } from "./activity.server"
 
@@ -104,6 +110,39 @@ export async function getActiveSubscription(db: Db, organizationId: string) {
 export async function getOrganizationPlan(db: Db, organizationId: string) {
   const active = await getActiveSubscription(db, organizationId)
   return getPlan(active?.plan)
+}
+
+/** Pending invitations count as members, so people aren't invited to a full team. */
+export async function assertRoomToInvite(
+  db: Db,
+  organizationId: string,
+  email: string
+) {
+  const { name, limits } = await getOrganizationPlan(db, organizationId)
+  const [members, pending] = await Promise.all([
+    db.$count(member, eq(member.organizationId, organizationId)),
+    db.$count(
+      invitation,
+      and(
+        pendingInvitations(organizationId),
+        // Sending someone a new invitation replaces their old one.
+        ne(invitation.email, email.toLowerCase())
+      )
+    ),
+  ])
+  if (members + pending >= limits.members) {
+    throw new APIError("FORBIDDEN", {
+      message: `The ${name} plan has room for ${limits.members} members, including pending invitations.`,
+    })
+  }
+}
+
+export function pendingInvitations(organizationId: string) {
+  return and(
+    eq(invitation.organizationId, organizationId),
+    eq(invitation.status, "pending"),
+    gt(invitation.expiresAt, new Date())
+  )
 }
 
 /**
