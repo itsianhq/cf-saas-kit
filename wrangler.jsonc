@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-saas-kit",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Runs the Worker close to the database instead of close to the visitor.
+  // Pages make several queries, so this usually wins on total latency.
+  "placement": { "mode": "smart" },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Replace with your own. The README shows how to create one.
+      "id": "YOUR_HYPERDRIVE_ID",
+    },
+  ],
+  // To send real email, onboard a domain to Cloudflare Email Service, then
+  // uncomment this and set the EMAIL_FROM secret:
+  // "send_email": [{ "name": "EMAIL" }],
+}

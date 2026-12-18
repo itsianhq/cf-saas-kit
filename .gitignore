@@ -14,3 +14,9 @@ todos.json
 
 # typescript
 *.tsbuildinfo
+
+# secrets & generated
+.dev.vars*
+!.dev.vars.example
+!.env.example
+worker-configuration.d.ts

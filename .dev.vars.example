@@ -1,0 +1,14 @@
+# Worker secrets for `pnpm dev`. In production use `pnpm wrangler secret put <NAME>`.
+
+# openssl rand -base64 32
+BETTER_AUTH_SECRET=""
+
+# Optional. Defaults to the origin of the incoming request.
+# APP_URL="https://app.example.com"
+
+# Optional. Without these the app runs, and billing shows as not configured.
+# STRIPE_SECRET_KEY="sk_test_..."
+# STRIPE_WEBHOOK_SECRET="whsec_..."
+
+# Optional. Needs the EMAIL binding in wrangler.jsonc.
+# EMAIL_FROM="Acme <hello@example.com>"
