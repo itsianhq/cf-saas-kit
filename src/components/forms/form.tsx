@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
+import { useEarlyInput } from "@/hooks/use-early-input"
 
 const { fieldContext, formContext, useFieldContext, useFormContext } =
   createFormHookContexts()
@@ -33,11 +34,16 @@ type TextFieldProps = Omit<
 function TextField({ label, description, ...props }: TextFieldProps) {
   const field = useFieldContext<string>()
   const { errors, isValid } = field.state.meta
+  const input = useEarlyInput((value) => {
+    if (value !== field.state.value) field.handleChange(value)
+  })
+
   return (
     <Field data-invalid={!isValid}>
       <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
       <Input
         {...props}
+        ref={input}
         id={field.name}
         name={field.name}
         value={field.state.value}

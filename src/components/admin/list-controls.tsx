@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useEarlyInput } from "@/hooks/use-early-input"
 
 export type ListSearch = { q: string; page: number }
 
@@ -20,19 +21,30 @@ export function ListControls({
 }) {
   const [query, setQuery] = useState(search.q)
   const { page } = search
+  const input = useEarlyInput(setQuery)
 
-  // Follows the URL when someone uses the back button.
-  useEffect(() => setQuery(search.q), [search.q])
+  // Follows the URL when something else changed it, like the back button. Our
+  // own changes are skipped, or they'd undo what was typed while loading.
+  const lastQuery = useRef(search.q)
+  useEffect(() => {
+    if (search.q !== lastQuery.current) setQuery(search.q)
+    lastQuery.current = search.q
+  }, [search.q])
 
   useEffect(() => {
-    if (query.trim() === search.q) return
-    const timer = setTimeout(() => onChange({ q: query.trim(), page: 1 }), 300)
+    const next = query.trim()
+    if (next === lastQuery.current) return
+    const timer = setTimeout(() => {
+      lastQuery.current = next
+      onChange({ q: next, page: 1 })
+    }, 300)
     return () => clearTimeout(timer)
-  }, [query, search.q, onChange])
+  }, [query, onChange])
 
   return (
     <div className="grid gap-4">
       <Input
+        ref={input}
         type="search"
         aria-label={label}
         placeholder={label}
