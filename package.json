@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.3",
+    "@electric-sql/pglite": "^0.6.3",
     "@tanstack/devtools-vite": "latest",
     "@tanstack/eslint-config": "latest",
     "@tanstack/router-cli": "^1.167.45",
