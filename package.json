@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "check": "prettier --check .",
     "test": "vitest run",
+    "db:setup": "tsx scripts/setup.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:prod": "ENV_FILE=.env.production drizzle-kit migrate",
